@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
+import {Vm} from "forge-std/Vm.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {euint64, euint16, eaddress} from "@fhevm/solidity/lib/FHE.sol";
 import {externalEaddress, externalEuint16, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
@@ -115,16 +116,34 @@ contract CodicilTest is TestFhevm {
         assertEq(_balance(ben), 500e6);
     }
 
+    /// Which contract emitted which event, in order: everything about a claim's shape that is public.
+    function _traceOfClaim(Account memory who) internal returns (bytes32[] memory trace) {
+        vm.recordLogs();
+        _claim(who);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        trace = new bytes32[](logs.length);
+        for (uint256 i; i < logs.length; ++i) trace[i] = keccak256(abi.encode(logs[i].emitter, logs[i].topics[0]));
+    }
+
     function test_strangerAndHeirLeaveTheSameTrace() public {
         _sealDefault();
         _deposit(1000e6);
         _open();
-        vm.recordLogs();
-        _claim(eve);
-        uint256 strangerLogs = vm.getRecordedLogs().length;
-        vm.recordLogs();
-        _claim(ben);
-        assertEq(vm.getRecordedLogs().length, strangerLogs);
+        assertEq(_traceOfClaim(eve), _traceOfClaim(ben));
+    }
+
+    /// The token does one step less for a wallet that has held it before. That history is already
+    /// public, and the step is the same for strangers and heirs.
+    function test_strangerAndHeirWhoHeldTheTokenLeaveTheSameTrace() public {
+        Account memory fay = makeAccount("fay");
+        token.mint(fay.addr, 1e6);
+        token.mint(chi.addr, 1e6);
+        _sealDefault();
+        _deposit(1000e6);
+        _open();
+        bytes32[] memory stranger = _traceOfClaim(fay);
+        assertEq(stranger, _traceOfClaim(chi));
+        assertEq(stranger.length + 1, _traceOfClaim(eve).length);
     }
 
     function test_secondClaimPaysNothing() public {

@@ -23,7 +23,7 @@ Crypto dies with its owner's keys, so people write inheritance contracts. On a p
 
 ### Anyone can claim, only heirs are paid
 
-If only heirs could claim, claiming would expose them. So `claim` accepts every address. It compares the caller with all six encrypted names, adds up the encrypted legacies that match, and always sends an encrypted payment. For a stranger the payment is zero. The two transactions have the same calls, events and shape, and a test checks that ([`test_strangerAndHeirLeaveTheSameTrace`](contracts/test/Codicil.t.sol)).
+If only heirs could claim, claiming would expose them. So `claim` accepts every address. It compares the caller with all six encrypted names, adds up the encrypted legacies that match, and always sends an encrypted payment. For a stranger the payment is zero. The two transactions emit the same events in the same order, and tests check that ([`test_strangerAndHeirLeaveTheSameTrace`](contracts/test/Codicil.t.sol)). One detail does vary: the token adds a step for a wallet that has never held it. That history is already public, and the step is the same for strangers and heirs.
 
 ## What is encrypted, and who can decrypt it
 
