@@ -111,7 +111,7 @@ export function Claim({ owner }: { owner: Address }) {
             <div className="letter">
               <p>You received</p>
               <p className="amount"><Sealed value={payout === null ? undefined : usd(payout)} width={7} /> <small>{converted ? "USDC" : "private USDC"}</small></p>
-              {payout === null && <p>Only this wallet can read the amount.</p>}
+              {payout === null && <p>{converted ? "You converted this to public USDC, so its size is visible to anyone." : "Only this wallet can read the amount."}</p>}
               {payout === 0n && <p>This will did not name this wallet, or it was already paid. Nobody else can tell.</p>}
               {payout !== null && payout > 0n && converted && <p>It is in your wallet as public USDC, so its size is now visible to anyone.</p>}
               {payout !== null && payout > 0n && !converted && <p>It is in your wallet as private USDC. Nobody else can see that you were an heir, or how much this was.</p>}
