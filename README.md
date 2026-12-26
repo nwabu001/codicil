@@ -7,6 +7,7 @@
 | App | https://codicil-app.pages.dev |
 | Contract (BSC testnet) | [`0xaE24277d30d3CA9079c9cc6DdaC0aA6f0dfDAd12`](https://testnet.bscscan.com/address/0xaE24277d30d3CA9079c9cc6DdaC0aA6f0dfDAd12) |
 | Token | Zama's cUSDCMock, [`0xbD87…9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) (ERC-7984) |
+| Demo video | https://youtu.be/ci1yxNvIzNE |
 | Built for | BNB Chain Privacy Hackathon, Zama track: Confidential Onchain Finance |
 
 ## The problem
