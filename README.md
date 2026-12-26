@@ -104,7 +104,7 @@ Put the new address in `web/.env` as `VITE_CODICIL`, then run `npm run build`.
 
 ```
 contracts/src/Codicil.sol       the whole protocol, one contract
-contracts/test/Codicil.t.sol    20 unit tests and 1 fuzz test
+contracts/test/Codicil.t.sol    21 unit tests and 1 fuzz test
 contracts/script/               testnet deployment and local setup
 web/src/codicil.ts              every read, write and decryption
 web/src/session.tsx             wallet and Zama SDK session
