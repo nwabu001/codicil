@@ -5,6 +5,7 @@ import { Home } from "./pages/Home";
 import { Privacy } from "./pages/Privacy";
 import { Claim, FindWill } from "./pages/Claim";
 import { MyWill } from "./pages/MyWill";
+import { Try } from "./pages/Try";
 import { Seal } from "./Seal";
 import { useSession } from "./session";
 
@@ -44,6 +45,7 @@ export function App() {
   const { session, signOut } = useSession();
   const [, page, arg] = path.split("/");
   const nav = [
+    ["/try", "Try it"],
     ["/will", "My will"],
     ["/claim", "Claim"],
     ["/privacy", "Who sees what"],
@@ -52,6 +54,7 @@ export function App() {
   let body;
   if (path === "/") body = <Home />;
   else if (path === "/will") body = <MyWill />;
+  else if (path === "/try") body = <Try />;
   else if (path === "/privacy") body = <Privacy />;
   else if (path === "/claim") body = <FindWill open={(owner) => navigate(`/claim/${owner}`)} />;
   else if (page === "claim" && arg && isAddress(arg)) body = <Claim key={arg} owner={arg} />;

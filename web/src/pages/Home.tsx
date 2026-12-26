@@ -64,7 +64,7 @@ export function Home() {
           </p>
           <div className="row">
             <Link href="/will" className="button primary">Write my will</Link>
-            <Link href="/claim" className="button">Claim from a will</Link>
+            <Link href="/try" className="button">Try it without a wallet</Link>
           </div>
         </div>
         <Example />

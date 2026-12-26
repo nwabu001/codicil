@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { explain, type Step } from "./codicil";
 import { useSession } from "./session";
+import { Link } from "./App";
 
 /** Runs one wallet action at a time and reports its progress in words. */
 export function useAction() {
@@ -82,6 +83,7 @@ export function ConnectWallet({ reason }: { reason: string }) {
         </div>
       )}
       <ActionStatus action={action} />
+      <p className="note">Just looking? <Link href="/try">Try a practice will</Link> without a wallet.</p>
     </section>
   );
 }

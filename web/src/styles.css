@@ -128,7 +128,7 @@ figcaption span { color: var(--soft); font-size: 0.9375rem; display: block; }
 .terms td { height: 3rem; }
 .terms td:first-child { font-family: var(--mono); font-size: 0.9375rem; }
 .amount { font: 560 2.25rem/1.2 var(--display); margin: 0.25rem 0 0.5rem; }
-.amount small { font: 400 1rem var(--body); color: var(--soft); }
+.amount small { white-space: nowrap; font: 400 1rem var(--body); color: var(--soft); }
 .inline { display: flex; gap: 0.5rem; }
 .inline input { flex: 1; min-width: 0; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1.5rem; margin: 0 0 1rem; align-items: center; }
@@ -142,6 +142,16 @@ dd { margin: 0; display: flex; align-items: center; gap: 0.5rem; min-height: 2.7
 .track li[aria-current] { border-color: var(--wax); color: var(--ink); font-weight: 600; }
 .letter { background: var(--sheet); border: 1px solid var(--line); padding: 1.5rem 1.75rem; }
 .letter p { margin: 0.25rem 0; }
+
+/* practice will */
+.practice { align-items: start; margin-bottom: 1.5rem; }
+.practice form > button { margin-top: 0.5rem; }
+.practice .periods { margin: 1rem 0; }
+.practice .deed h2 { margin-bottom: 0.5rem; }
+.pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.deed .public th:first-child { width: 3.5rem; }
+.deed .public td { height: auto; }
+.deed .public td:last-child, .deed .public th:last-child { text-align: left; }
 
 /* privacy page */
 .prose { max-width: 56rem; padding-top: 2.5rem; }
