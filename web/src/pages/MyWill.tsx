@@ -37,7 +37,12 @@ function Desk({ session }: { session: Session }) {
       setError(explain(e));
     }
   }, [session.address]);
-  useEffect(() => void load(), [load]);
+  // Keep watching, so an owner with this page open sees a notice as soon as someone gives it.
+  useEffect(() => {
+    void load();
+    const timer = setInterval(load, 15_000);
+    return () => clearInterval(timer);
+  }, [load]);
 
   if (error && !will) return <section className="narrow"><h1>My will</h1><p className="problem">{error}</p><button onClick={load}>Try again</button></section>;
   if (!will) return <section className="narrow"><h1>My will</h1><p className="working">Reading your will…</p></section>;
@@ -261,7 +266,9 @@ function Funds({ session, estate, reload, onReveal }: { session: Session; estate
   const [hidden, setHidden] = useState<bigint | null>(null);
   const [toShield, setToShield] = useState("");
   const [toMove, setToMove] = useState("");
+  const moving = useAction();
   const action = useAction();
+  const busy = moving.busy || action.busy;
 
   const refresh = useCallback(async () => {
     setOpen(await readPublicBalances(session.address).catch(() => null));
@@ -279,37 +286,38 @@ function Funds({ session, estate, reload, onReveal }: { session: Session; estate
     <div>
       <h2>Estate</h2>
       <p className="amount"><Sealed value={estate === null ? undefined : usd(estate)} width={7} /> <small>private USDC</small></p>
-      {estate === null && <button className="quiet" disabled={action.busy} onClick={() => action.run((step) => { step("Sign, then wait for decryption"); return onReveal(); })}>Reveal to me</button>}
+      {estate === null && <button className="quiet" disabled={busy} onClick={() => moving.run((step) => { step("Sign, then wait for decryption"); return onReveal(); })}>Reveal to me</button>}
 
       <label htmlFor="move">Amount, USDC</label>
       <div className="inline">
         <input id="move" value={toMove} inputMode="decimal" placeholder="500" autoComplete="off" onChange={(e) => setToMove(e.target.value)} aria-invalid={toMove !== "" && moveAmount === null} />
-        <button className="primary" disabled={action.busy || moveAmount === null} onClick={() => action.run(async (step) => {
+        <button className="primary" disabled={busy || moveAmount === null} onClick={() => moving.run(async (step) => {
           const balance = hidden ?? (step("Checking your private balance. Sign if asked"), await decryptPrivateBalance(session));
           if (balance < moveAmount!) throw new Error(`This wallet holds ${usd(balance)} private USDC. Shield more first.`);
           await deposit(session, moveAmount!, step);
           setToMove("");
           await after();
         }, "Added to your estate.")}>Add</button>
-        <button disabled={action.busy || moveAmount === null} onClick={() => action.run(async (step) => {
+        <button disabled={busy || moveAmount === null} onClick={() => moving.run(async (step) => {
           await withdraw(session, moveAmount!, step);
           setToMove("");
           await after();
         }, "Returned to your wallet. If you asked for more than the estate held, you got all of it.")}>Take back</button>
       </div>
+      <ActionStatus action={moving} />
 
       <h3>In this wallet</h3>
       <dl>
         <dt>Private USDC</dt>
-        <dd><Sealed value={hidden === null ? undefined : usd(hidden)} width={7} /> {hidden === null && <button className="quiet" disabled={action.busy} onClick={() => action.run(async (step) => { step("Sign, then wait for decryption"); setHidden(await decryptPrivateBalance(session)); })}>Reveal to me</button>}</dd>
+        <dd><Sealed value={hidden === null ? undefined : usd(hidden)} width={7} /> {hidden === null && <button className="quiet" disabled={busy} onClick={() => action.run(async (step) => { step("Sign, then wait for decryption"); setHidden(await decryptPrivateBalance(session)); })}>Reveal to me</button>}</dd>
         <dt>Public USDC</dt>
-        <dd>{open ? usd(open.usdc) : "Not loaded"} <button className="quiet" disabled={action.busy} onClick={() => action.run(async (step) => { await mintTestUsdc(session, step); await refresh(); }, "10,000 test USDC received.")}>Get test USDC</button></dd>
+        <dd>{open ? usd(open.usdc) : "Not loaded"} <button className="quiet" disabled={busy} onClick={() => action.run(async (step) => { await mintTestUsdc(session, step); await refresh(); }, "10,000 test USDC received.")}>Get test USDC</button></dd>
       </dl>
       {open?.gas === 0n && <p className="problem">This wallet has no test BNB for gas. Get some from the <a href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain faucet</a>.</p>}
       <label htmlFor="shield">Make public USDC private</label>
       <div className="inline">
         <input id="shield" value={toShield} inputMode="decimal" placeholder="1000" autoComplete="off" onChange={(e) => setToShield(e.target.value)} aria-invalid={toShield !== "" && shieldAmount === null} />
-        <button disabled={action.busy || shieldAmount === null} onClick={() => action.run(async (step) => {
+        <button disabled={busy || shieldAmount === null} onClick={() => action.run(async (step) => {
           if (open && open.usdc < shieldAmount!) throw new Error(`This wallet holds ${usd(open.usdc)} public USDC. Get test USDC first.`);
           await shield(session, shieldAmount!, step);
           setToShield("");

@@ -74,7 +74,7 @@ export function ConnectWallet({ reason }: { reason: string }) {
       ) : (
         <div className="row">
           {wallets.map((w) => (
-            <button key={w.id} className="primary" disabled={action.busy} onClick={() => action.run(() => signIn(w))}>
+            <button key={w.id} className="primary" disabled={action.busy} onClick={() => action.run((step) => { step(`Approve the connection in ${w.name}`); return signIn(w); })}>
               {w.icon && <img src={w.icon} alt="" width={20} height={20} />}
               {w.name}
             </button>
