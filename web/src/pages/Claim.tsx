@@ -31,6 +31,8 @@ export function FindWill({ open }: { open: (owner: string) => void }) {
 
 const receiptKey = (owner: Address, claimant: Address) => `codicil:claim:${owner}:${claimant}`.toLowerCase();
 
+const convertedKey = (owner: Address, claimant: Address) => `${receiptKey(owner, claimant)}:converted`;
+
 export function Claim({ owner }: { owner: Address }) {
   const { session } = useSession();
   const now = useNow();
@@ -59,7 +61,7 @@ export function Claim({ owner }: { owner: Address }) {
 
   useEffect(() => {
     setPayout(null);
-    setConverted(false);
+    setConverted(!!me && localStorage.getItem(convertedKey(owner, me)) !== null);
     setReceipt(me ? (localStorage.getItem(receiptKey(owner, me)) as Hex | null) : null);
   }, [me, owner]);
 
@@ -125,7 +127,7 @@ export function Claim({ owner }: { owner: Address }) {
               step("Sign to prove this wallet is yours, then wait for decryption");
               setPayout(await decryptPayout(session, receipt));
             })}>Reveal the amount</button>}
-            {payout !== null && payout > 0n && !converted && <button disabled={action.busy} onClick={() => action.run(async (step) => { await unshieldAll(session, step); setConverted(true); }, "Done. Public USDC is in your wallet.")}>Convert to public USDC</button>}
+            {payout !== null && payout > 0n && !converted && <button disabled={action.busy} onClick={() => action.run(async (step) => { await unshieldAll(session, step); localStorage.setItem(convertedKey(owner, session.address), "1"); setConverted(true); }, "Done. Public USDC is in your wallet.")}>Convert to public USDC</button>}
           </div>
           {payout !== null && payout > 0n && !converted && <p className="note">Converting makes the amount public, along with any other private USDC in this wallet.</p>}
         </>

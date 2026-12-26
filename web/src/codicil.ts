@@ -13,7 +13,7 @@ import {
   type Hex,
 } from "viem";
 import { codicilAbi } from "./abi";
-import { CODICIL, CUSDC, DECIMALS, SLOTS, USDC } from "./chain";
+import { CODICIL, CUSDC, DECIMALS, SLOTS, USDC, isLocal } from "./chain";
 import type { Session } from "./session";
 import { publicClient } from "./wallet";
 
@@ -31,6 +31,7 @@ export type Terms = Heir[];
 export type Step = (label: string) => void;
 
 const mintAbi = parseAbi(["function mint(address to, uint256 amount)"]);
+const unwrapAbi = parseAbi(["function unwrapRequester(bytes32 requestId) view returns (address)"]);
 const STATUS = ["none", "active", "open"] as const;
 
 // ------------------------------------------------------------------- reading
@@ -216,13 +217,35 @@ export async function claim(s: Session, owner: Address, step: Step): Promise<Hex
   return event.args.amount;
 }
 
+/** Waits until a request to unshield has been paid out, whoever sent the final transaction. */
+async function released(requestId: Hex, forMs: number): Promise<boolean> {
+  const end = Date.now() + forMs;
+  while (Date.now() < end) {
+    const waiting = await publicClient
+      .readContract({ address: CUSDC, abi: unwrapAbi, functionName: "unwrapRequester", args: [requestId] })
+      .catch(() => null);
+    if (waiting === zeroAddress) return true;
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+  return false;
+}
+
+/**
+ * Anyone may send the final transaction of an unshield, and on BSC testnet a service usually does.
+ * So give it a minute, and ask the person for a second confirmation only if nobody has.
+ */
 export async function unshieldAll(s: Session, step: Step) {
-  step("Confirm in your wallet to start unshielding");
-  await s.sdk.createWrappedToken(CUSDC).unshieldAll({
-    onUnwrapSubmitted: () => step("Waiting for Zama to decrypt the amount"),
-    onFinalizing: () => step("Waiting for Zama to decrypt the amount"),
-    onFinalizeSubmitted: () => step("Releasing public USDC"),
+  const token = s.sdk.createWrappedToken(CUSDC);
+  step("Confirm in your wallet to start converting");
+  const { unwrapRequestId } = await token.unwrapAll();
+  step("Zama is decrypting the amount. This can take a minute");
+  if (await released(unwrapRequestId, isLocal ? 0 : 60_000)) return;
+  step("Confirm in your wallet to release your public USDC");
+  const finish = token.finalizeUnwrap(unwrapRequestId).catch((error: Error) => {
+    if (error.name !== "UnshieldAlreadyFinalizedError") throw error;
   });
+  const paidByOthers = released(unwrapRequestId, 600_000).then((paid) => (paid ? undefined : finish));
+  await Promise.race([finish, paidByOthers]);
 }
 
 // ---------------------------------------------------------------- formatting
