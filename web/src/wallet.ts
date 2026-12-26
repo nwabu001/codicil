@@ -26,6 +26,13 @@ export function discoverWallets(onChange: (wallets: WalletOption[]) => void): ()
 }
 
 export async function connect(provider: EIP1193Provider): Promise<Address> {
+  // Ask for permission every time, so the wallet always lets the person choose an account.
+  try {
+    await provider.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+  } catch (error) {
+    const code = (error as { code?: number }).code;
+    if (code === 4001 || code === -32002) throw error; // declined, or a request is already open
+  }
   const [account] = await provider.request({ method: "eth_requestAccounts" });
   if (!account) throw new Error("The wallet did not share an account.");
   await ensureChain(provider);
