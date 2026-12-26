@@ -1,4 +1,5 @@
 import type { EIP1193Provider } from "viem";
+import { rpcUrl } from "./chain";
 
 /**
  * Development only. Exposes anvil's unlocked public test accounts as a wallet, so the whole app can be
@@ -8,7 +9,7 @@ export function installDevWallet() {
   const index = Number(new URLSearchParams(location.search).get("as") ?? sessionStorage.getItem("as") ?? 0);
   sessionStorage.setItem("as", String(index));
   const rpc = async (method: string, params: unknown = []) => {
-    const response = await fetch("http://127.0.0.1:8545", {
+    const response = await fetch(rpcUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),

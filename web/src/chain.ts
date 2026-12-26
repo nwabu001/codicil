@@ -12,8 +12,8 @@ const forgeFhe = {
   verifyingContractAddressInputVerification: "0x6189F6c0c3E40B4a3c72ec86262295D78d845297",
   verifyingContractAddressDecryption: "0xEaaA2FC6BC259dF015Aa7Dc8e59e0B67df622721",
 } as const;
-export const rpcUrl = isLocal ? "http://127.0.0.1:8545" : "https://bsc-testnet-rpc.publicnode.com";
-export const fheChain = isLocal ? forgeFhe : { ...bscTestnetFhe, network: rpcUrl };
+export const rpcUrl = isLocal ? (import.meta.env.VITE_RPC ?? "http://127.0.0.1:8545") : "https://bsc-testnet-rpc.publicnode.com";
+export const fheChain = { ...(isLocal ? forgeFhe : bscTestnetFhe), network: rpcUrl };
 
 export const CODICIL = import.meta.env.VITE_CODICIL as Address;
 export const CUSDC = import.meta.env.VITE_CUSDC as Address;
